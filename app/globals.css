@@ -1,0 +1,236 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 99%;
+    --foreground: 240 10% 6%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 6%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 6%;
+    --primary: 158 84% 30%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 6% 10%;
+    --muted: 240 5% 95%;
+    --muted-foreground: 240 4% 40%;
+    --accent: 240 5% 94%;
+    --accent-foreground: 240 6% 10%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --warning: 35 92% 42%;
+    --warning-foreground: 0 0% 100%;
+    --success: 158 84% 30%;
+    --border: 240 6% 89%;
+    --input: 240 6% 86%;
+    --ring: 158 84% 32%;
+    --radius: 0.625rem;
+    --grid: 240 6% 10% / 0.05;
+    --glow: 158 84% 40% / 0.12;
+
+    /* syntax tokens */
+    --tok-key: 262 60% 48%;
+    --tok-string: 158 84% 28%;
+    --tok-number: 24 90% 44%;
+    --tok-bool: 210 90% 44%;
+    --tok-null: 330 70% 46%;
+    --tok-punct: 240 4% 46%;
+
+    /* diff */
+    --diff-add-bg: 152 70% 40% / 0.12;
+    --diff-add-strong: 152 70% 40% / 0.32;
+    --diff-del-bg: 0 80% 55% / 0.1;
+    --diff-del-strong: 0 80% 55% / 0.28;
+  }
+
+  .dark {
+    --background: 240 12% 3.6%;
+    --foreground: 240 10% 96%;
+    --card: 240 10% 6%;
+    --card-foreground: 240 10% 96%;
+    --popover: 240 10% 7%;
+    --popover-foreground: 240 10% 96%;
+    --primary: 156 82% 50%;
+    --primary-foreground: 160 90% 5%;
+    --secondary: 240 6% 11%;
+    --secondary-foreground: 240 10% 96%;
+    --muted: 240 6% 11%;
+    --muted-foreground: 240 5% 62%;
+    --accent: 240 6% 13%;
+    --accent-foreground: 240 10% 96%;
+    --destructive: 0 78% 62%;
+    --destructive-foreground: 0 0% 100%;
+    --warning: 38 95% 58%;
+    --warning-foreground: 30 90% 8%;
+    --success: 156 82% 50%;
+    --border: 240 6% 14%;
+    --input: 240 6% 17%;
+    --ring: 156 82% 50%;
+    --grid: 0 0% 100% / 0.035;
+    --glow: 156 82% 50% / 0.09;
+
+    --tok-key: 262 90% 78%;
+    --tok-string: 156 70% 62%;
+    --tok-number: 30 95% 66%;
+    --tok-bool: 205 95% 68%;
+    --tok-null: 330 85% 72%;
+    --tok-punct: 240 5% 55%;
+
+    --diff-add-bg: 152 70% 45% / 0.12;
+    --diff-add-strong: 152 70% 45% / 0.35;
+    --diff-del-bg: 0 80% 60% / 0.11;
+    --diff-del-strong: 0 80% 60% / 0.35;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.28);
+  }
+
+  /* Thin, quiet scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  /* Faint engineering grid that fades out from the top */
+  .bg-grid {
+    background-image: linear-gradient(to right, hsl(var(--grid)) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--grid)) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 30%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 30%, transparent 100%);
+  }
+
+  .bg-glow {
+    background: radial-gradient(600px 300px at 50% -60px, hsl(var(--glow)), transparent 70%);
+  }
+
+  .bg-noise {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity: 0.035;
+  }
+
+  .dark .bg-noise {
+    opacity: 0.05;
+  }
+
+  /* JSON syntax tokens */
+  .tok-key { color: hsl(var(--tok-key)); }
+  .tok-string { color: hsl(var(--tok-string)); }
+  .tok-number { color: hsl(var(--tok-number)); }
+  .tok-bool { color: hsl(var(--tok-bool)); }
+  .tok-null { color: hsl(var(--tok-null)); }
+  .tok-punct { color: hsl(var(--tok-punct)); }
+
+  /* How-it-works disclosure */
+  details.disclosure > summary {
+    list-style: none;
+  }
+  details.disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  details.disclosure[open] .disclosure-chevron {
+    transform: rotate(90deg);
+  }
+  details.disclosure[open] .disclosure-body {
+    animation: fade-in 0.25s ease-out both;
+  }
+}
+
+/* ---------- Markdown preview ---------- */
+.md-preview {
+  @apply text-[15px] leading-7 text-foreground;
+  overflow-wrap: anywhere;
+}
+.md-preview > :first-child { margin-top: 0; }
+.md-preview > :last-child { margin-bottom: 0; }
+.md-preview h1 { @apply mb-4 mt-8 border-b pb-2 text-3xl font-semibold tracking-tight; }
+.md-preview h2 { @apply mb-3 mt-8 border-b pb-1.5 text-2xl font-semibold tracking-tight; }
+.md-preview h3 { @apply mb-2 mt-6 text-xl font-semibold; }
+.md-preview h4, .md-preview h5, .md-preview h6 { @apply mb-2 mt-5 font-semibold; }
+.md-preview p { @apply my-4; }
+.md-preview a { @apply font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary; }
+.md-preview ul { @apply my-4 list-disc pl-6; }
+.md-preview ol { @apply my-4 list-decimal pl-6; }
+.md-preview li { @apply my-1; }
+.md-preview li > ul, .md-preview li > ol { @apply my-1; }
+.md-preview ul.contains-task-list { @apply list-none pl-1; }
+.md-preview li.task-list-item input { @apply mr-2 translate-y-[1px]; accent-color: hsl(var(--primary)); }
+.md-preview blockquote { @apply my-4 border-l-2 border-primary/60 pl-4 italic text-muted-foreground; }
+.md-preview hr { @apply my-8 border-border; }
+.md-preview img { @apply my-4 max-w-full rounded-lg border; }
+.md-preview table { @apply my-4 block w-full overflow-x-auto border-collapse text-sm; }
+.md-preview th { @apply border bg-muted/60 px-3 py-2 text-left font-semibold; }
+.md-preview td { @apply border px-3 py-2; }
+.md-preview :not(pre) > code {
+  @apply rounded-md border bg-muted px-1.5 py-0.5 font-mono text-[0.85em];
+}
+.md-preview pre {
+  @apply my-4 overflow-x-auto rounded-lg border bg-muted/40 p-4 font-mono text-[13px] leading-6;
+}
+.md-preview pre code { @apply bg-transparent p-0; }
+
+/* Compact variant used inside the assistant panel — smaller headings, tighter rhythm. */
+.md-preview--assistant { @apply text-sm leading-relaxed; }
+.md-preview--assistant h1 { @apply mb-2 mt-4 border-0 p-0 text-lg; }
+.md-preview--assistant h2 { @apply mb-2 mt-4 border-0 p-0 text-base; }
+.md-preview--assistant h3 { @apply mb-1.5 mt-3 text-sm font-semibold; }
+.md-preview--assistant p { @apply my-2; }
+.md-preview--assistant ul, .md-preview--assistant ol { @apply my-2; }
+.md-preview--assistant blockquote { @apply my-2; }
+.md-preview--assistant table { @apply my-2; }
+.md-preview--assistant pre { @apply my-3 p-3; }
+
+/* highlight.js tokens, mapped onto our palette */
+.hljs-comment, .hljs-quote { color: hsl(var(--muted-foreground)); font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-type, .hljs-doctag { color: hsl(var(--tok-key)); }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute, .hljs-meta .hljs-string { color: hsl(var(--tok-string)); }
+.hljs-number, .hljs-symbol, .hljs-bullet, .hljs-variable, .hljs-template-variable { color: hsl(var(--tok-number)); }
+.hljs-title, .hljs-section, .hljs-built_in, .hljs-name, .hljs-selector-id, .hljs-selector-class { color: hsl(var(--tok-bool)); }
+.hljs-attr, .hljs-params, .hljs-property { color: hsl(var(--tok-null)); }
+.hljs-deletion { color: hsl(var(--destructive)); }
+.hljs-meta { color: hsl(var(--tok-punct)); }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
