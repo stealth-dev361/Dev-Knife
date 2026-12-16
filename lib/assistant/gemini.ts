@@ -21,15 +21,50 @@ export interface ClassifyResult {
   params: ActionParams;
 }
 
-/** Ask the server whether Gemini is configured (API key present). */
-export async function checkGemini(): Promise<{ enabled: boolean; model: string }> {
-  const res = await fetch("/api/assistant");
-  const data = await res.json();
-  return { enabled: data.enabled === true, model: typeof data.model === "string" ? data.model : MODEL_LABEL };
+/**
+ * The API route lives behind Next's `basePath` when it is configured (e.g.
+ * the GitHub Pages deployment is served from /Dev-Knife). The client runtime
+ * exposes it on `__NEXT_ROUTER_BASEPATH`.
+ */
+function apiBase(): string {
+  if (typeof window !== "undefined") {
+    const base = (window as { __NEXT_ROUTER_BASEPATH?: string }).__NEXT_ROUTER_BASEPATH;
+    if (base) return base;
+  }
+  return "";
+}
+
+function apiUrl(path: string): string {
+  return `${apiBase()}${path}`;
+}
+
+/**
+ * Ask the server whether Gemini is configured (API key present).
+ * `hasRoute` is false on static hosting (GitHub Pages), where the API route
+ * doesn't exist at all.
+ */
+export async function checkGemini(): Promise<{ enabled: boolean; model: string; hasRoute: boolean }> {
+  try {
+    const res = await fetch(apiUrl("/api/assistant"), { cache: "no-store" });
+    // On static hosting the URL 404s to the site's HTML page, not JSON.
+    const ct = res.headers.get("content-type") ?? "";
+    if (!res.ok || !ct.includes("application/json")) {
+      return { enabled: false, model: MODEL_LABEL, hasRoute: false };
+    }
+    const data = (await res.json()) as { enabled?: unknown; model?: unknown };
+    return {
+      enabled: data.enabled === true,
+      model: typeof data.model === "string" ? data.model : MODEL_LABEL,
+      hasRoute: true,
+    };
+  } catch {
+    // Network failure (static hosting, no API route) — the feature is simply off.
+    return { enabled: false, model: MODEL_LABEL, hasRoute: false };
+  }
 }
 
 export async function classifyWithLlm(text: string): Promise<ClassifyResult | null> {
-  const res = await fetch("/api/assistant", {
+  const res = await fetch(apiUrl("/api/assistant"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text }),
@@ -47,7 +82,7 @@ export async function classifyWithLlm(text: string): Promise<ClassifyResult | nu
  * `onToken` with the growing full text as tokens arrive.
  */
 export async function answerWithLlm(text: string, onToken?: (full: string) => void): Promise<string> {
-  const res = await fetch("/api/assistant", {
+  const res = await fetch(apiUrl("/api/assistant"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text, stream: true }),

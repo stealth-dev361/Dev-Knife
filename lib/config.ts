@@ -8,7 +8,7 @@ export const siteConfig = {
   description:
     "A fast, private toolbox for developers: JWT, hashing, Base64, regex, JSON, cron, colors and more. No signup, no tracking — everything runs in your browser.",
   /** Public URL of the deployed site (used for the sitemap and metadata). */
-  url: "https://devknife.example.com",
+  url: "https://stealth-dev361.github.io/Dev-Knife",
   /** Credits shown in the footer: "Built by {author.name}". */
   authors: [
     { name: "Stealth Dev", url: "https://github.com/stealth-dev361" },

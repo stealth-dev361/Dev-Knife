@@ -12,6 +12,9 @@
 .DS_Store
 *.pem
 
+# local dev scratch
+/.claude/
+
 # debug
 npm-debug.log*
 

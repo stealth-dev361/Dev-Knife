@@ -43,8 +43,24 @@ const EXAMPLES = [
   "Explain cron 0 9 * * MON-FRI",
 ];
 
+/**
+ * Models sometimes wrap a whole Markdown answer in a single code fence (then
+ * it renders as one raw-text box). If the reply is one fence containing no
+ * other fence, unwrap it so it's parsed as Markdown.
+ */
+function unwrapFencedAnswer(md: string): string {
+  const trimmed = md.trim();
+  const fenceCount = (trimmed.match(/```/g) ?? []).length;
+  if (fenceCount === 2 && trimmed.startsWith("```")) {
+    const inner = trimmed.slice(trimmed.indexOf("\n") + 1, trimmed.lastIndexOf("```")).replace(/\s+$/, "");
+    if (!inner.includes("```")) return inner;
+  }
+  return md;
+}
+
 /** Split an LLM Markdown answer into text/code result blocks for the card. */
 function markdownToResult(md: string): ActionResult {
+  md = unwrapFencedAnswer(md);
   const blocks: ResultBlock[] = [];
   const fence = /```[ \t]*([\w+#.-]*)[ \t]*\r?\n?([\s\S]*?)```/g;
   let last = 0;
@@ -97,6 +113,8 @@ export function AssistantPanel() {
   const [attached, setAttached] = useState<{ dataUrl: string; imageData: ImageData } | null>(null);
   const [status, setStatus] = useState<EngineStatus>("off");
   const [modelLabel, setModelLabel] = useState(MODEL_LABEL);
+  /** Why AI is off: "no-route" (static hosting) or "no-key" (self-hosted, key not set). */
+  const [aiOffReason, setAiOffReason] = useState<"no-route" | "no-key" | null>(null);
   const [busy, setBusy] = useState(false);
 
   const idRef = useRef(0);
@@ -112,6 +130,9 @@ export function AssistantPanel() {
         if (r.enabled) {
           setStatus("ready");
           setModelLabel(r.model);
+        } else {
+          setStatus("off");
+          setAiOffReason(r.hasRoute ? "no-key" : "no-route");
         }
       })
       .catch(() => {
@@ -156,8 +177,14 @@ export function AssistantPanel() {
     setStatus("loading");
     void checkGemini()
       .then((r) => {
-        setStatus(r.enabled ? "ready" : "error");
-        if (r.enabled) setModelLabel(r.model);
+        if (r.enabled) {
+          setStatus("ready");
+          setModelLabel(r.model);
+          setAiOffReason(null);
+        } else {
+          setStatus("off");
+          setAiOffReason(r.hasRoute ? "no-key" : "no-route");
+        }
       })
       .catch(() => setStatus("error"));
   }, []);
@@ -217,7 +244,14 @@ export function AssistantPanel() {
         }
       }
       // 3 — never stuck: surface a real Gemini failure, otherwise suggest tools
-      const showGeminiHint = status === "off" ? "Tip: set GEMINI_API_KEY on the server to unlock free-form answers." : geminiError ? "You can also retry from the bar above." : undefined;
+      const showGeminiHint =
+        status === "off"
+          ? aiOffReason === "no-route"
+            ? "Free-form AI answers are available when self-hosting with a GEMINI_API_KEY."
+            : "Tip: set GEMINI_API_KEY on the server to unlock free-form answers."
+          : geminiError
+            ? "You can also retry from the bar above."
+            : undefined;
       patch(placeholderId, {
         pending: false,
         text: geminiError
@@ -229,7 +263,7 @@ export function AssistantPanel() {
     } finally {
       setBusy(false);
     }
-  }, [input, attached, busy, status, runAction, push, patch]);
+  }, [input, attached, busy, status, aiOffReason, runAction, push, patch]);
 
   const onPickImage = async (file: File) => {
     if (!file.type.startsWith("image/")) return;
@@ -270,7 +304,7 @@ export function AssistantPanel() {
           </div>
 
           {/* Model status strip */}
-          <ModelStrip status={status} modelLabel={modelLabel} onRetry={retryAi} />
+          <ModelStrip status={status} modelLabel={modelLabel} offReason={aiOffReason} onRetry={retryAi} />
 
           {/* Messages */}
           <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4">
@@ -359,7 +393,7 @@ export function AssistantPanel() {
   );
 }
 
-function ModelStrip({ status, modelLabel, onRetry }: { status: EngineStatus; modelLabel: string; onRetry: () => void }) {
+function ModelStrip({ status, modelLabel, offReason, onRetry }: { status: EngineStatus; modelLabel: string; offReason: "no-route" | "no-key" | null; onRetry: () => void }) {
   if (status === "ready") {
     return (
       <div className="flex items-center gap-2 border-b bg-primary/[0.04] px-4 py-1.5 text-[11px] text-primary">
@@ -374,10 +408,21 @@ function ModelStrip({ status, modelLabel, onRetry }: { status: EngineStatus; mod
       </div>
     );
   }
+  // status is "off" or "error"
+  if (offReason === "no-route") {
+    // Static hosting (e.g. GitHub Pages) — the API route isn't deployed.
+    return (
+      <div className="border-b bg-muted/30 px-4 py-1.5 text-[11px] text-muted-foreground">
+        <CloudOff className="mr-1.5 inline h-3 w-3 align-[-1px]" />
+        Free-form AI answers are available when self-hosting with a GEMINI_API_KEY — tool routing still works
+      </div>
+    );
+  }
   return (
     <div className="flex items-center justify-between gap-2 border-b bg-muted/30 px-3 py-1.5">
       <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <CloudOff className="h-3 w-3" /> No GEMINI_API_KEY — tool routing still works
+        <CloudOff className="h-3 w-3" />
+        {status === "error" ? "AI check failed" : "No GEMINI_API_KEY"} — tool routing still works
       </span>
       <Button variant="ghost" size="sm" className="h-6 text-[11px]" onClick={onRetry}>
         Retry

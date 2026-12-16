@@ -2,19 +2,16 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  async headers() {
-    return [
-      {
-        source: "/(.*)",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-        ],
-      },
-    ];
-  },
+
+  // Static export for GitHub Pages (https://stealth-dev361.github.io/Dev-Knife/)
+  output: "export",
+  basePath: "/Dev-Knife",
+  // assetPrefix has NO trailing slash: Next prepends it to an already-slashed
+  // asset path, so "/Dev-Knife" -> /Dev-Knife/_next/... (a trailing slash would
+  // produce a broken /Dev-Knife//_next/... double slash).
+  assetPrefix: "/Dev-Knife",
+  trailingSlash: true,
+  images: { unoptimized: true },
 };
 
 export default nextConfig;
